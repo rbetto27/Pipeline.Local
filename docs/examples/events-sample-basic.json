@@ -1,0 +1,43 @@
+{
+  "events": [
+    {
+      "id": "evt-inicio-proyecto",
+      "date": "2026-01-15",
+      "time": "09:30",
+      "title": "Inicio formal del proyecto",
+      "description": "Se realizó la reunión de arranque con el equipo y se definieron alcance, responsables y cronograma base.",
+      "favorite": true,
+      "attachments": [
+        {
+          "fileName": "acta-inicio.jpg",
+          "fileType": "image",
+          "filePath": "assets/Imagenes/acta-inicio.jpg"
+        }
+      ]
+    },
+    {
+      "id": "evt-aprobacion-diseno",
+      "date": "2026-02-03",
+      "time": "",
+      "title": "Aprobación del diseño funcional",
+      "description": "Se validó la propuesta funcional con los interesados y se autorizó avanzar a la siguiente fase.",
+      "favorite": false,
+      "attachments": []
+    },
+    {
+      "id": "evt-cierre-fase-uno",
+      "date": "2026-03-21",
+      "time": "16:45",
+      "title": "Cierre de la fase 1",
+      "description": "Se completaron las actividades principales de la primera fase y se documentaron los entregables aprobados.",
+      "favorite": false,
+      "attachments": [
+        {
+          "fileName": "resumen-fase-1.pdf",
+          "fileType": "pdf",
+          "filePath": "assets/Documentos/resumen-fase-1.pdf"
+        }
+      ]
+    }
+  ]
+}

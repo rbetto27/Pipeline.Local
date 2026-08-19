@@ -1,0 +1,79 @@
+{
+  "events": [
+    {
+      "id": "evt-visita-campo",
+      "date": "2026-04-10",
+      "time": "08:15",
+      "title": "Visita técnica en campo",
+      "description": "Se realizó inspección presencial y se registraron evidencias fotográficas del estado inicial del sitio.",
+      "favorite": true,
+      "attachments": [
+        {
+          "fileName": "campo-01.jpg",
+          "fileType": "image",
+          "filePath": "assets/Imagenes/campo-01.jpg"
+        },
+        {
+          "fileName": "campo-02.jpg",
+          "fileType": "image",
+          "filePath": "assets/Imagenes/campo-02.jpg"
+        },
+        {
+          "fileName": "campo-03.jpg",
+          "fileType": "image",
+          "filePath": "assets/Imagenes/campo-03.jpg"
+        }
+      ]
+    },
+    {
+      "id": "evt-comite-audio",
+      "date": "2026-04-18",
+      "time": "11:00",
+      "title": "Registro de comité",
+      "description": "Se adjuntó el audio de la reunión como soporte de decisiones y compromisos.",
+      "favorite": false,
+      "attachments": [
+        {
+          "fileName": "comite-seguimiento.m4a",
+          "fileType": "audio",
+          "filePath": "assets/audios/comite-seguimiento.m4a"
+        }
+      ]
+    },
+    {
+      "id": "evt-entrega-documental",
+      "date": "2026-05-02",
+      "time": "",
+      "title": "Entrega de informe y anexo",
+      "description": "Se consolidó el informe final con evidencia documental y carta de entrega.",
+      "favorite": true,
+      "attachments": [
+        {
+          "fileName": "informe-final.pdf",
+          "fileType": "pdf",
+          "filePath": "assets/Documentos/informe-final.pdf"
+        },
+        {
+          "fileName": "anexo-tecnico.docx",
+          "fileType": "word",
+          "filePath": "assets/Documentos/anexo-tecnico.docx"
+        }
+      ]
+    },
+    {
+      "id": "evt-video-cierre",
+      "date": "2026-05-20",
+      "time": "17:20",
+      "title": "Registro audiovisual del cierre",
+      "description": "Se anexó un video corto del estado final del proyecto como evidencia de cierre.",
+      "favorite": false,
+      "attachments": [
+        {
+          "fileName": "cierre-final.mp4",
+          "fileType": "video",
+          "filePath": "assets/videos/cierre-final.mp4"
+        }
+      ]
+    }
+  ]
+}

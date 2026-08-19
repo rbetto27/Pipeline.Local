@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pipeline de Eventos</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#timeline">Saltar al contenido</a>
+
+  <header class="app-header">
+    <div class="app-header__brand">
+      <h1>Pipeline de Eventos</h1>
+      <p class="app-header__subtitle">Línea de tiempo cronológica compartida</p>
+    </div>
+    <div id="status-bar" class="status-bar status-bar--pending" role="status" aria-live="polite">
+      <div class="status-bar__info">
+        <span id="status-mode" class="status-bar__mode">Detectando modo…</span>
+        <code id="path-display" class="status-bar__path">./</code>
+      </div>
+      <div class="status-bar__actions">
+        <button type="button" id="btn-clear-all" class="btn btn--icon btn--danger hidden" title="Borrar todos los eventos" aria-label="Borrar todos los eventos">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        </button>
+        <button type="button" id="btn-change-folder" class="btn btn--secondary btn--compact hidden" title="Cambiar carpeta del proyecto" aria-label="Cambiar carpeta del proyecto">
+          Cambiar carpeta
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="toolbar" aria-label="Controles">
+      <div class="toolbar__group">
+        <button type="button" id="btn-connect" class="btn btn--icon btn--primary hidden" title="Usar carpeta del proyecto" aria-label="Usar carpeta del proyecto">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2zm9 14H5c-.55 0-1-.45-1-1V9c0-.55.45-1 1-1h14c.55 0 1 .45 1 1v8c0 .55-.45 1-1 1z"/></svg>
+        </button>
+        <button type="button" id="btn-load-json" class="btn btn--icon btn--secondary hidden" title="Cargar events.json" aria-label="Cargar events.json">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zm-6-1 4-4h-3V9h-2v6H8l4 4z"/></svg>
+        </button>
+        <button type="button" id="btn-download" class="btn btn--icon btn--accent hidden" title="Descargar events.json actualizado" aria-label="Descargar events.json actualizado">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5v2zM12 2 6.5 9H10v6h4V9h3.5L12 2z"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="filters" aria-label="Filtros">
+      <label class="filters__search" for="filter-text">
+        <span class="visually-hidden">Buscar en título y descripción</span>
+        <input
+          type="search"
+          id="filter-text"
+          placeholder="Buscar en título o descripción…"
+          autocomplete="off"
+          enterkeyhint="search"
+        />
+      </label>
+      <label class="filters__switch" for="filter-favorites">
+        <input type="checkbox" id="filter-favorites" role="switch" />
+        <span class="filters__switch-ui" aria-hidden="true"></span>
+        <span class="filters__switch-label">Solo favoritos</span>
+      </label>
+      <div class="filters__meta">
+        <label class="sort-toggle" for="sort-order">
+          <span class="sort-toggle__label">Orden</span>
+          <select id="sort-order" title="Orden de la línea de tiempo" aria-label="Orden de la línea de tiempo">
+            <option value="desc">Más reciente primero</option>
+            <option value="asc">Más antiguo primero</option>
+          </select>
+        </label>
+        <span id="event-count" class="event-count" aria-live="polite">0 eventos</span>
+      </div>
+    </section>
+
+    <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+
+    <section id="fallback-help" class="fallback-help hidden" aria-label="Instrucciones modo descarga">
+      <h2>Modo solo lectura / descarga</h2>
+      <ol>
+        <li>Carga el <code>events.json</code> actual (o usa el incluido si se pudo leer).</li>
+        <li>Agrega o elimina eventos; los cambios quedan en memoria.</li>
+        <li>Pulsa el botón de descarga y reemplaza el archivo en OneDrive (<code>data/events.json</code>).</li>
+        <li>Los adjuntos nuevos se descargan aparte: cópialos en <code>assets/Documentos</code>, <code>assets/Imagenes</code>, <code>assets/videos</code> o <code>assets/audios</code> según el tipo (el prefijo del archivo indica la carpeta).</li>
+      </ol>
+    </section>
+
+    <section id="timeline" class="timeline" aria-label="Línea de tiempo"></section>
+  </main>
+
+  <!-- Formulario: agregar evento -->
+  <dialog id="dialog-form" class="modal" aria-labelledby="dialog-form-title">
+    <form id="event-form" method="dialog" novalidate>
+      <header class="modal__header">
+        <h2 id="dialog-form-title">Agregar evento</h2>
+        <button type="button" class="btn btn--icon btn--ghost modal__close" data-close-dialog="dialog-form" title="Cerrar" aria-label="Cerrar">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.71 2.88 18.3 9.17 12 2.88 5.71 4.29 4.29 10.59 10.6l6.3-6.3z"/></svg>
+        </button>
+      </header>
+      <div class="modal__body">
+        <div class="field-row">
+          <div class="field">
+            <label for="field-date">Fecha <span aria-hidden="true">*</span></label>
+            <input type="date" id="field-date" name="date" required />
+          </div>
+          <div class="field">
+            <label for="field-time">Hora aprox. <span class="field__optional">(opcional)</span></label>
+            <input type="time" id="field-time" name="time" />
+            <p class="field__hint">Si la dejas vacía, solo cuenta la fecha.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="field-title">Título <span aria-hidden="true">*</span></label>
+          <input type="text" id="field-title" name="title" maxlength="120" required />
+        </div>
+        <div class="field">
+          <label for="field-description">Descripción <span aria-hidden="true">*</span></label>
+          <textarea id="field-description" name="description" rows="4" maxlength="2000" required></textarea>
+        </div>
+        <div class="field">
+          <label for="field-file">Adjuntos <span class="field__optional">(opcional, varias fotos)</span></label>
+          <input
+            type="file"
+            id="field-file"
+            name="files"
+            multiple
+            accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4,.webm,.mov,.m4v,.mp3,.wav,.ogg,.m4a,.aac,image/jpeg,image/png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac"
+          />
+          <p class="field__hint">Puedes elegir varias imágenes a la vez. También video, audio, PDF o Word. Sin límite de tamaño.</p>
+          <p id="current-attachment" class="current-attachment hidden" aria-live="polite"></p>
+          <label id="remove-attachment-wrap" class="field__check hidden" for="field-remove-attachment">
+            <input type="checkbox" id="field-remove-attachment" name="removeAttachment" />
+            Quitar adjuntos actuales
+          </label>
+        </div>
+        <input type="hidden" id="field-edit-id" name="editId" value="" />
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <footer class="modal__footer">
+        <button type="button" class="btn btn--secondary" data-close-dialog="dialog-form">Cancelar</button>
+        <button type="submit" class="btn btn--primary">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Confirmar eliminación -->
+  <dialog id="dialog-delete" class="modal" aria-labelledby="dialog-delete-title">
+    <div class="modal__header">
+      <h2 id="dialog-delete-title">Eliminar evento</h2>
+      <button type="button" class="btn btn--icon btn--ghost modal__close" data-close-dialog="dialog-delete" title="Cerrar" aria-label="Cerrar">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.71 2.88 18.3 9.17 12 2.88 5.71 4.29 4.29 10.59 10.6l6.3-6.3z"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <p>¿Eliminar <strong id="delete-event-title"></strong>? Esta acción no se puede deshacer.</p>
+    </div>
+    <footer class="modal__footer">
+      <button type="button" class="btn btn--secondary" data-close-dialog="dialog-delete">Cancelar</button>
+      <button type="button" id="btn-confirm-delete" class="btn btn--danger">Eliminar</button>
+    </footer>
+  </dialog>
+
+  <!-- Confirmar borrado total -->
+  <dialog id="dialog-clear-all" class="modal" aria-labelledby="dialog-clear-all-title">
+    <div class="modal__header">
+      <h2 id="dialog-clear-all-title">Borrar todos los eventos</h2>
+      <button type="button" class="btn btn--icon btn--ghost modal__close" data-close-dialog="dialog-clear-all" title="Cerrar" aria-label="Cerrar">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.71 2.88 18.3 9.17 12 2.88 5.71 4.29 4.29 10.59 10.6l6.3-6.3z"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <p>¿Seguro que deseas borrar <strong>todos los eventos</strong>? Esta acción no se puede deshacer.</p>
+    </div>
+    <footer class="modal__footer">
+      <button type="button" class="btn btn--secondary" data-close-dialog="dialog-clear-all">Cancelar</button>
+      <button type="button" id="btn-confirm-clear-all" class="btn btn--danger">Borrar todo</button>
+    </footer>
+  </dialog>
+
+  <!-- Conflicto de concurrencia -->
+  <dialog id="dialog-conflict" class="modal" aria-labelledby="dialog-conflict-title">
+    <div class="modal__header">
+      <h2 id="dialog-conflict-title">Cambios detectados</h2>
+    </div>
+    <div class="modal__body">
+      <p>
+        El archivo <code>events.json</code> cambió desde la última lectura
+        (posible edición de otro usuario en OneDrive).
+      </p>
+      <p>¿Qué deseas hacer?</p>
+    </div>
+    <footer class="modal__footer">
+      <button type="button" id="btn-conflict-reload" class="btn btn--secondary">Recargar desde disco</button>
+      <button type="button" id="btn-conflict-overwrite" class="btn btn--danger">Sobrescribir de todos modos</button>
+    </footer>
+  </dialog>
+
+  <!-- Lightbox imagen / video / documento / audio -->
+  <dialog id="dialog-lightbox" class="lightbox" aria-label="Vista ampliada">
+    <div class="lightbox__toolbar">
+      <div class="lightbox__toolbar-start">
+        <div id="lightbox-zoom-controls" class="lightbox__zoom hidden">
+          <button type="button" id="btn-zoom-out" class="btn btn--icon btn--ghost lightbox__tool" title="Alejar" aria-label="Alejar">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 13H5v-2h14v2z"/></svg>
+          </button>
+          <span id="zoom-level" class="lightbox__zoom-level" aria-live="polite">100%</span>
+          <button type="button" id="btn-zoom-in" class="btn btn--icon btn--ghost lightbox__tool" title="Acercar" aria-label="Acercar">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          </button>
+          <button type="button" id="btn-zoom-reset" class="btn btn--ghost lightbox__tool lightbox__tool--text" title="Restablecer zoom" aria-label="Restablecer zoom">1:1</button>
+        </div>
+        <div id="lightbox-gallery-controls" class="lightbox__gallery-controls hidden">
+          <button type="button" id="btn-gallery-prev" class="btn btn--icon btn--ghost lightbox__tool" title="Anterior" aria-label="Imagen anterior">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+          </button>
+          <span id="gallery-counter" class="lightbox__gallery-counter" aria-live="polite">1 / 1</span>
+          <button type="button" id="btn-gallery-next" class="btn btn--icon btn--ghost lightbox__tool" title="Siguiente" aria-label="Imagen siguiente">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="btn btn--icon btn--ghost lightbox__tool" data-close-dialog="dialog-lightbox" title="Cerrar" aria-label="Cerrar">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.71 2.88 18.3 9.17 12 2.88 5.71 4.29 4.29 10.59 10.6l6.3-6.3z"/></svg>
+      </button>
+    </div>
+    <div id="lightbox-content" class="lightbox__content"></div>
+  </dialog>
+
+  <input type="file" id="hidden-json-input" accept=".json,application/json" class="visually-hidden" tabindex="-1" />
+
+  <footer class="app-footer" aria-label="Pie de página">
+    <span class="app-footer__copy">©2026 Raboni Software. Todos los derechos reservados.</span>
+    <span class="app-footer__sep" aria-hidden="true">·</span>
+    <span class="app-footer__credit">Diseñado por <a href="https://www.rabonisoftware.com" target="_blank" rel="noopener noreferrer" class="app-footer__link">Raboni Software</a></span>
+  </footer>
+
+  <nav class="fab-dock" aria-label="Acciones rápidas">
+    <button type="button" id="btn-scroll-top" class="btn btn--icon fab fab--nav" title="Ir al inicio" aria-label="Ir al inicio de la página">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8 6 14h4v6h4v-6h4zM4 4h16v2H4z"/></svg>
+    </button>
+    <button type="button" id="btn-scroll-end" class="btn btn--icon fab fab--nav" title="Ir al final" aria-label="Ir al final de la página">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 16 6 10h4V4h4v6h4zM4 18h16v2H4z"/></svg>
+    </button>
+    <button type="button" id="btn-add" class="btn btn--icon fab fab--add" disabled title="Agregar evento" aria-label="Agregar evento">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+    </button>
+  </nav>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
